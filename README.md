@@ -1,5 +1,7 @@
 # InvoiceGuard AI — Invoice & Receipt Data Extraction
 
+> **Live App Preview:** [Open in Google AI Studio](https://ai.studio/apps/9a83fb93-b2f7-4044-affb-f44c2c903471) (`https://ai.studio/apps/9a83fb93-b2f7-4044-affb-f44c2c903471`)
+
 A full-stack TypeScript application that extracts structured line items, vendor metadata, taxes, and totals from uploaded invoices (`PDF`, `PNG`, `JPG`) or raw text using **Google Gemini structured JSON (`responseSchema`)**, then reconciles arithmetic, calendar dates, and field completeness using a **deterministic TypeScript + Zod rule engine** before CSV export and Cloud Firestore persistence.
 
 ---
@@ -13,9 +15,9 @@ A full-stack TypeScript application that extracts structured line items, vendor 
   - **Server-side Gemini Extraction (`server/geminiService.ts`):** Uses `responseSchema` (`gemini-4-hydrogen` with `ThinkingLevel.LOW` → `gemini-3.5-flash-lite` fallback) without web search grounding, faithfully extracting printed numbers verbatim with 429 exponential-backoff retry.
   - **Deterministic Validation Engine (`server/validation.ts`):** Validates Zod types, checks `|(sum_of_line_items + tax) - total| <= 0.02`, validates strict `YYYY-MM-DD` calendar dates (rejecting impossible dates like `2026-02-30`), flags missing fields, and sets `needs_human_review`.
   - **Conditional Low-Thinking Financial Auditor (`evaluateAuditorTriggers` + `runFinancialAuditorReview`):** Automatically escalates only large/complex documents or subtle formula anomalies (e.g., `qty * unit_price != amount`, subtotal drift, duplicate charges, negative credits, unusual tax ratios) to a lightweight `ThinkingLevel.LOW` reasoning review returning structured JSON (`verdict`, `summary`, `key_findings`, `recommended_action`).
-- **Color-Cued Post-Analysis Workspace (`InvoiceReviewDashboard.tsx`):**
-  - Top focal verdict banner + 4-signal diagnostic strip (`Arithmetic`, `Calendar Date`, `Completeness`, `Auditor / Confidence`) + conditional **Financial Auditor Review** panel.
-  - Side-by-side high-contrast source preview and color-highlighted editable fields/line-item rows with live client-side re-validation, **Save to Workspace**, and RFC-4180 **Export CSV**.
+- **Financial Ledger Post-Analysis Workspace (`InvoiceReviewDashboard.tsx`):**
+  - Top status banner + 4-check validation bar (`Arithmetic`, `Calendar Date`, `Completeness`, `Auditor / Confidence`) + conditional **Financial Auditor Review** panel.
+  - Side-by-side original source preview (with IndexedDB receipt file vault `receiptFileStore.ts` for restoring/downloading saved PDFs & images) and editable ledger fields/line-item rows with live client-side re-validation, **Save to Workspace**, and RFC-4180 **Export CSV**.
 - **Firebase Google Sign-In & Graceful Workspace Persistence (`src/lib/firebase.ts`, `firestore.rules`):**
   - Google Sign-In (`AuthModal.tsx`) scoped per user under `users/{uid}/invoices/{invoiceId}` with automatic silent `localStorage` fallback (`invoices_${uid}` / `invoices_guest`).
 - **API Key Prompt Fallback (`ApiKeyPromptModal.tsx`):**
@@ -31,13 +33,14 @@ A full-stack TypeScript application that extracts structured line items, vendor 
 ├── Client (React 19 + TypeScript + Tailwind CSS v4)
 │   ├── src/components/UploadScreen.tsx            # File dropzone, text paste, 15-sample loader
 │   ├── src/components/LoadingProgress.tsx         # 3-step extraction progress indicator
-│   ├── src/components/InvoiceReviewDashboard.tsx  # 4-signal strip, auditor panel, split editor & CSV
+│   ├── src/components/InvoiceReviewDashboard.tsx  # Validation bar, auditor panel, ledger & CSV
 │   ├── src/components/SavedHistoryView.tsx        # Workspace invoice ledger (Firestore + local fallback)
 │   ├── src/components/BenchmarkModal.tsx          # 15-layout field-level accuracy benchmark
 │   ├── src/components/AuthModal.tsx               # Google Sign-In modal
 │   ├── src/components/ApiKeyPromptModal.tsx       # Prompt modal when server GEMINI_API_KEY is unset
 │   ├── src/components/AccountDashboardModal.tsx   # Account profile & optional personal key override
 │   ├── src/lib/sampleInvoices.ts                  # 15 ground-truth invoice layouts & benchmark
+│   ├── src/lib/receiptFileStore.ts                # IndexedDB receipt file vault for saved previews
 │   ├── src/lib/firebase.ts                        # Firebase Auth & resilient users/{uid}/invoices CRUD
 │   └── src/types/invoice.ts                       # ExtractedInvoice, AuditorReview & ValidationResult
 │
