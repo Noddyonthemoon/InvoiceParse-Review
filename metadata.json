@@ -1,6 +1,6 @@
 {
-  "name": "NEET Deep-Recall",
-  "description": "NCERT-grounded, exam-accurate study kit generator with spaced repetition, Bloom-tagged flashcards, and authentic NEET MCQs.",
+  "name": "InvoiceGuard AI",
+  "description": "Hybrid AI + deterministic TypeScript invoice and receipt extraction with live arithmetic validation, human-in-the-loop editing, and CSV export.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
